@@ -87,6 +87,38 @@ protocol AnswerDrafting: Sendable {
     func draft(_ request: AnswerRequest) async throws -> AnswerDraft
 }
 
+// MARK: - Mock interview (questions from your library, feedback on your answer)
+
+struct MockInterviewRequest: Sendable {
+    var company: String          // empty = general practice
+    var role: String
+    var jobDescription: String
+    var experiences: [ExperienceSnippet]
+    var count: Int
+}
+
+struct MockQuestion: Sendable, Equatable, Identifiable {
+    enum Category: String, Sendable { case behavioral = "Behavioral", project = "Project", roleFit = "Role fit", skills = "Skills" }
+    var id = UUID()
+    var text: String
+    var category: Category
+    /// The library entry this question was written from, if any.
+    var basedOn: String?
+}
+
+struct AnswerFeedback: Sendable, Equatable {
+    var strengths: [String]
+    var improvements: [String]
+    var generatedOffline: Bool
+}
+
+protocol InterviewCoaching: Sendable {
+    /// Writes practice questions from the user's library and the job description.
+    func questions(for request: MockInterviewRequest) async throws -> [MockQuestion]
+    /// Reviews the user's own answer. Never rewrites it with invented facts.
+    func review(answer: String, to question: MockQuestion, experiences: [ExperienceSnippet]) async throws -> AnswerFeedback
+}
+
 // MARK: - Registry
 
 enum AIError: LocalizedError {
@@ -98,25 +130,30 @@ struct AIServices: Sendable {
     var emails: any EmailAnalyzing
     var experiences: any ExperienceOrganizing
     var answers: any AnswerDrafting
+    var interviews: any InterviewCoaching
     var isConnected: Bool
 
     /// Swap to `.remote(baseURL:)` once the backend exists.
     static let current = AIServices.offline
 
     static let offline = AIServices(emails: OfflineEmailAnalyzer(), experiences: OfflineExperienceOrganizer(),
-                                    answers: OfflineAnswerDrafter(), isConnected: false)
+                                    answers: OfflineAnswerDrafter(), interviews: OfflineInterviewCoach(), isConnected: false)
 
     static func remote(baseURL: URL) -> AIServices {
         let client = RemoteAIClient(baseURL: baseURL)
-        return AIServices(emails: client, experiences: client, answers: client, isConnected: true)
+        return AIServices(emails: client, experiences: client, answers: client, interviews: client, isConnected: true)
     }
 }
 
 /// Placeholder for the real connection. Requests go to our own backend (Cloud Functions),
 /// which holds the model API key. Not wired up yet.
-struct RemoteAIClient: EmailAnalyzing, ExperienceOrganizing, AnswerDrafting {
+struct RemoteAIClient: EmailAnalyzing, ExperienceOrganizing, AnswerDrafting, InterviewCoaching {
     let baseURL: URL
     func analyze(_ email: IncomingEmail) async throws -> EmailAnalysis { throw AIError.notConnected }
     func organize(_ text: String) async throws -> OrganizedExperience { throw AIError.notConnected }
     func draft(_ request: AnswerRequest) async throws -> AnswerDraft { throw AIError.notConnected }
+    func questions(for request: MockInterviewRequest) async throws -> [MockQuestion] { throw AIError.notConnected }
+    func review(answer: String, to question: MockQuestion, experiences: [ExperienceSnippet]) async throws -> AnswerFeedback {
+        throw AIError.notConnected
+    }
 }

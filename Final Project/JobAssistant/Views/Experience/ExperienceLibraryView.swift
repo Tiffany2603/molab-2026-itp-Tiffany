@@ -6,6 +6,7 @@ struct ExperienceLibraryView: View {
     @State private var kindFilter: ExperienceKind?
     @State private var adding: AddMethod?
     @State private var showMissingOnly = false
+    @State private var practicing = false
 
     enum AddMethod: String, Identifiable {
         case type, speak, file
@@ -37,6 +38,26 @@ struct ExperienceLibraryView: View {
                 methodTile(.speak, icon: "mic", title: "Speak", subtitle: "Talk it through")
                 methodTile(.file, icon: "doc.badge.arrow.up", title: "Import", subtitle: "PDF or text")
             }
+
+            Button { practicing = true } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "bubble.left.and.text.bubble.right")
+                        .font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+                        .frame(width: 44, height: 44)
+                        .background(Color.mintDeep, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Mock interview").font(.bodyStrong).foregroundStyle(Color.ink)
+                        Text("Practice with questions from your library")
+                            .font(.captionApp).foregroundStyle(Color.inkSecondary).lineLimit(1)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.inkSecondary)
+                }
+                .padding(.leading, 14).padding(.trailing, 14).padding(.vertical, 12)
+                .background(Color.mintTint.opacity(0.6), in: RoundedRectangle(cornerRadius: Layout.rowRadius, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Layout.rowRadius, style: .continuous).strokeBorder(Color.mintRing.opacity(0.35)))
+            }
+            .buttonStyle(.plain)
 
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
@@ -82,6 +103,7 @@ struct ExperienceLibraryView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $practicing) { MockInterviewView() }
         .sheet(item: $adding) { method in
             switch method {
             case .type: ExperienceEditorView(entry: nil)

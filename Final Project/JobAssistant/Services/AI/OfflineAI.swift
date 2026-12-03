@@ -147,3 +147,62 @@ extension ExperienceEntry {
         ExperienceSnippet(title: title, background: background, role: role, actions: actions, result: result)
     }
 }
+
+/// Rule-based practice questions and answer checks, used while AI isn't connected.
+struct OfflineInterviewCoach: InterviewCoaching {
+    func questions(for request: MockInterviewRequest) async throws -> [MockQuestion] {
+        var list: [MockQuestion] = []
+        let target = request.company.isEmpty ? "this kind of role" : "the \(request.role) role at \(request.company)"
+        list.append(MockQuestion(text: "Tell me about yourself and why you want \(target).", category: .roleFit))
+        for e in request.experiences {
+            if e.result.isEmpty {
+                list.append(MockQuestion(text: "Walk me through “\(e.title)”. What did you do, and what changed because of it?",
+                                         category: .project, basedOn: e.title))
+            } else {
+                list.append(MockQuestion(text: "About “\(e.title)”: how did you decide what to do, and how did you know it worked?",
+                                         category: .project, basedOn: e.title))
+            }
+        }
+        list += [
+            MockQuestion(text: "Tell me about a time you got feedback you disagreed with. What did you do?", category: .behavioral),
+            MockQuestion(text: "Describe a time you had to deliver under a tight deadline.", category: .behavioral),
+            MockQuestion(text: "Which of your skills would help most in your first three months here?", category: .skills),
+        ]
+        if !request.company.isEmpty {
+            list.append(MockQuestion(text: "What do you know about \(request.company), and what would you want to work on first?",
+                                     category: .roleFit))
+        }
+        // Keep the opener, then mix the rest.
+        let opener = list.removeFirst()
+        return Array(([opener] + list.shuffled()).prefix(max(1, request.count)))
+    }
+
+    func review(answer: String, to question: MockQuestion, experiences: [ExperienceSnippet]) async throws -> AnswerFeedback {
+        let text = answer.trimmed
+        let lower = text.lowercased()
+        let words = text.split(whereSeparator: \.isWhitespace).count
+        var good: [String] = []
+        var better: [String] = []
+
+        if words < 60 { better.append("It’s short (\(words) words). Aim for about 120–180 words for a one-minute answer.") }
+        else if words > 260 { better.append("It’s long (\(words) words). Cut to the situation, what you did, and the result.") }
+        else { good.append("Good length for about a minute (\(words) words).") }
+
+        if text.rangeOfCharacter(from: .decimalDigits) != nil { good.append("You used a number, which makes the result concrete.") }
+        else { better.append("Add a number if you have one: a percentage, time saved, or how many people it reached.") }
+
+        let ownership = [" i ", "i led", "i designed", "i ran", "i built", "i decided", "my role"]
+        if ownership.contains(where: { (" " + lower).contains($0) }) { good.append("It’s clear what you did yourself.") }
+        else { better.append("Say what you did with “I”, not only what the team did.") }
+
+        let resultWords = ["result", "increased", "reduced", "improved", "rose", "dropped", "led to", "so that"]
+        if resultWords.contains(where: lower.contains) { good.append("You ended with an outcome.") }
+        else { better.append("End with what changed because of your work.") }
+
+        if let source = experiences.first(where: { $0.title == question.basedOn }), !source.result.isEmpty,
+           !lower.contains(source.result.lowercased().prefix(12)) {
+            better.append("Your library has a result for \(source.title) that isn’t in this answer: “\(source.result)”.")
+        }
+        return AnswerFeedback(strengths: good, improvements: better, generatedOffline: true)
+    }
+}

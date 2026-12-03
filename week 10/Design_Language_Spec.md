@@ -1,255 +1,255 @@
-# 设计语言规范：C+ v2 · Liquid Glass
+# Design Language Spec: C+ v2 · Liquid Glass
 
-AI Job Application Assistant（iOS）· 版本 1.0 · 2026-12-03
+AI Job Application Assistant (iOS) · Version 1.0 · 2026-12-03
 
-定稿画板：[C+ v2 Liquid Glass](https://claude.ai/artifact/QSTLujD3WFTki9H1bjQHQg#artboard-DirG)
-
----
-
-## 1. 设计原则
-
-1. **明亮、轻松，但像一个工具。** 求职已经够累了：白底、薄荷色调、浅色玻璃，不用灰暗的工业风。骨架遵循 iOS 原生习惯，用户不需要学习。
-2. **越急越显眼，平时安静。** 只有“需要你动手”的事才用暖色（珊瑚橘）。其余信息都用薄荷绿、天空蓝或白色玻璃，退到背景里。
-3. **一个数字 + 一个词。** 能用数字说清楚的，就不写句子。总览区每项只有一个数字和一个标签，点进去再看明细。
-4. **第一眼就知道是什么。** 首页顺序固定：状态 → 本周总览 → 要做的事 → 日程。不放问候语，不放装饰插画。
+Final artboard: [C+ v2 Liquid Glass](https://claude.ai/artifact/QSTLujD3WFTki9H1bjQHQg#artboard-DirG)
 
 ---
 
-## 2. 颜色
+## 1. Design Principles
 
-### 2.1 色板
+1. **Bright and light, but still a tool.** Job hunting is tiring enough: white backgrounds, mint tones, and light glass, with no dark industrial look. The structure follows native iOS conventions, so there is nothing new to learn.
+2. **Louder when urgent, quiet otherwise.** Only things that need the user to act use the warm color (coral). Everything else uses mint, sky blue, or white glass and stays in the background.
+3. **One number + one word.** If a number can say it, don't write a sentence. Each item in the overview has one number and one label; details are one tap away.
+4. **Clear at first glance.** The Home order is fixed: status → this week's overview → things to do → schedule. No greetings and no decorative illustrations.
 
-| Token | Hex | 用途 |
+---
+
+## 2. Color
+
+### 2.1 Palette
+
+| Token | Hex | Use |
 |---|---|---|
-| `ink` | `#0F2E2A` | 正文、标题、圆环中的数字 |
-| `inkSecondary` | `#4D6B64` | 次要文字、未选中的导航图标 |
-| `background` | `#F4FBF8` | 页面底色 |
-| `bgGlowMint` | `#C9F2DE` | 页面左上角的径向光（让玻璃有东西可透） |
-| `bgGlowSky` | `#D6ECFF` | 页面右侧的径向光 |
-| `mint` | `#3DDC97` | 品牌主色：导航选中底（22% 透明度） |
-| `mintDeep` | `#0B7A5C` | 链接、选中文字、状态文字 |
-| `mintRing` | `#1DBF7E` | Replies 圆环、在线状态圆点 |
-| `mintTint` | `#D4F6E6` | Replies 圆环轨道 |
-| `mintStage` | `#BDEBD5` | 阶段条里的 “waiting” 段 |
-| `coralCard` | `#FFE1D6` | **L1 紧急卡底色**（必须保留实色） |
-| `coralPill` | `#FF8A65` | 倒计时胶囊（“27h left”） |
-| `coralRing` | `#FF7A52` | Tasks 圆环 |
-| `coralText` | `#A8341A` | 截止时间文字（“Due tomorrow, 6:00 PM”） |
-| `coralTextSecondary` | `#5C3B32` | 紧急卡上的公司、职位文字 |
-| `coralSoft` | `#FFF4EF` | L2 本周任务卡底色 |
-| `coralSoftBorder` | `#FFD8C9` | L2 卡描边 |
-| `coralStage` | `#FF9B7A` | 阶段条里的 “tests” 段 |
-| `sky` | `#4BA3E3` | Interview 圆环、阶段条 “interview” 段 |
-| `skyTint` | `#DCEFFF` | Interview 圆环轨道、日期小方块底 |
-| `neutralStage` | `#D5DEDA` | 阶段条里的 “closed” 段 |
-| `glassFill` | 白色 72% | 玻璃卡填充 |
-| `glassStroke` | 白色 95% | 玻璃卡 1px 描边 |
+| `ink` | `#0F2E2A` | Body text, titles, numbers inside rings |
+| `inkSecondary` | `#4D6B64` | Secondary text, unselected tab icons |
+| `background` | `#F4FBF8` | Page background |
+| `bgGlowMint` | `#C9F2DE` | Radial glow at the top left of the page (gives the glass something to show through) |
+| `bgGlowSky` | `#D6ECFF` | Radial glow on the right of the page |
+| `mint` | `#3DDC97` | Brand color: selected tab background (22% opacity) |
+| `mintDeep` | `#0B7A5C` | Links, selected text, status text |
+| `mintRing` | `#1DBF7E` | Replies ring, online status dot |
+| `mintTint` | `#D4F6E6` | Replies ring track |
+| `mintStage` | `#BDEBD5` | “waiting” segment of the stage bar |
+| `coralCard` | `#FFE1D6` | **L1 urgent card background** (must stay solid) |
+| `coralPill` | `#FF8A65` | Countdown pill (“27h left”) |
+| `coralRing` | `#FF7A52` | Tasks ring |
+| `coralText` | `#A8341A` | Deadline text (“Due tomorrow, 6:00 PM”) |
+| `coralTextSecondary` | `#5C3B32` | Company and role text on the urgent card |
+| `coralSoft` | `#FFF4EF` | L2 this-week task card background |
+| `coralSoftBorder` | `#FFD8C9` | L2 card border |
+| `coralStage` | `#FF9B7A` | “tests” segment of the stage bar |
+| `sky` | `#4BA3E3` | Interview ring, “interview” segment of the stage bar |
+| `skyTint` | `#DCEFFF` | Interview ring track, date tile background |
+| `neutralStage` | `#D5DEDA` | “closed” segment of the stage bar |
+| `glassFill` | White 72% | Glass card fill |
+| `glassStroke` | White 95% | Glass card 1px border |
 
-### 2.2 颜色规则
+### 2.2 Color Rules
 
-- **珊瑚橘只表示“要你动手”**：任务、截止日期、倒计时。不用在装饰、按钮或品牌元素上。
-- **天空蓝只表示“日程”**：面试、时间。
-- **薄荷绿表示“品牌和进展”**：选中状态、回复、在线状态。
-- 一屏里最多同时出现这三种色相，再加中性色。
-- 拒信、普通确认信不使用任何彩色。
+- **Coral only means “you need to act”:** tasks, deadlines, countdowns. Never for decoration, buttons, or brand elements.
+- **Sky blue only means “schedule”:** interviews and times.
+- **Mint means “brand and progress”:** selected states, replies, online status.
+- At most these three hues on one screen at once, plus neutrals.
+- Rejections and routine confirmations use no color.
 
-### 2.3 对比度（已计算）
+### 2.3 Contrast (calculated)
 
-| 文字 / 背景 | 对比度 | 结论 |
+| Text / Background | Ratio | Result |
 |---|---|---|
-| `ink` / `background` | 13.8 : 1 | 通过 |
-| `inkSecondary` / `background` | 5.6 : 1 | 通过 |
-| `mintDeep` / 白 | 5.3 : 1 | 通过 |
-| `coralText` / `coralCard` | 5.4 : 1 | 通过 |
-| `coralTextSecondary` / `coralCard` | 8.0 : 1 | 通过 |
-| `ink` / `coralPill` | 6.3 : 1 | 通过 |
-| `coralText` / `coralSoft` | 6.1 : 1 | 通过 |
+| `ink` / `background` | 13.8 : 1 | Pass |
+| `inkSecondary` / `background` | 5.6 : 1 | Pass |
+| `mintDeep` / white | 5.3 : 1 | Pass |
+| `coralText` / `coralCard` | 5.4 : 1 | Pass |
+| `coralTextSecondary` / `coralCard` | 8.0 : 1 | Pass |
+| `ink` / `coralPill` | 6.3 : 1 | Pass |
+| `coralText` / `coralSoft` | 6.1 : 1 | Pass |
 
-> 注意：`coralRing`、`mintRing`、`sky` 在白底上只有 2.4–2.7 : 1，**只能用作图形，不能用来写文字**。每个圆环旁边都有数字和标签，所以信息不依赖颜色本身。
+> Note: `coralRing`, `mintRing`, and `sky` reach only 2.4–2.7 : 1 on white, so **use them for graphics only, never for text**. Every ring has a number and a label next to it, so the information doesn't depend on color alone.
 
 ---
 
-## 3. 字体
+## 3. Typography
 
-- **英文 / 数字：Sora**（几何无衬线，需要打包进 app）
-- **中文：PingFang SC**（系统自带；设计稿中用 Noto Sans SC 代替）
-- 不使用衬线体、手写体或等宽字体。
+- **Latin text and numbers: Sora** (geometric sans serif, bundled with the app)
+- **Chinese: PingFang SC** (built into the system; Noto Sans SC stands in for it in the design files)
+- No serif, handwritten, or monospaced typefaces.
 
-| 角色 | 字号 / 字重 | 示例 |
+| Role | Size / Weight | Example |
 |---|---|---|
-| 页面大标题 | 30 / Bold 700，字距 -2% | Applications |
-| 圆环数字 | 26 / Bold 700，字距 -2% | 10 |
-| 卡片标题（L1） | 19 / Semibold 600，字距 -1.5% | Finish the take-home design exercise |
-| 分区标题 | 17 / Semibold 600 | Progress |
-| 日期、行标题 | 15 / Semibold 600 | Wed, Dec 2 |
-| 正文、次要信息 | 14 / Regular 400 | Parallel Labs, Product Designer |
-| 标签、圆环名称 | 13 / Semibold 600 | Replies |
-| 胶囊、微型标签 | 12 / Semibold–Bold | 27h left |
+| Page title | 30 / Bold 700, tracking -2% | Applications |
+| Ring number | 26 / Bold 700, tracking -2% | 10 |
+| Card title (L1) | 19 / Semibold 600, tracking -1.5% | Finish the take-home design exercise |
+| Section title | 17 / Semibold 600 | Progress |
+| Date, row title | 15 / Semibold 600 | Wed, Dec 2 |
+| Body, secondary info | 14 / Regular 400 | Parallel Labs, Product Designer |
+| Label, ring name | 13 / Semibold 600 | Replies |
+| Pill, micro label | 12 / Semibold–Bold | 27h left |
 
-- 首字母大写只用在句首（sentence case），**不使用全大写标签**。
-- 大字号收紧字距，小字号保持 0，大标题看起来更紧凑、更有质感。
-- 顶部返回、更多按钮是 44×44 的玻璃圆钮（满足最小点击区域）。
-- 字号要跟随 Dynamic Type 缩放：用 `Font.custom("Sora", size:, relativeTo:)`。
+- Use sentence case: capitalize only the first word. **No all-caps labels.**
+- Tighten tracking at large sizes and keep it at 0 for small sizes, so large titles look compact and refined.
+- The back and more buttons at the top are 44×44 glass circles (meeting the minimum tap target).
+- Text sizes follow Dynamic Type: use `Font.custom("Sora", size:, relativeTo:)`.
 
 ---
 
-## 4. 布局、圆角、间距
+## 4. Layout, Corner Radius, Spacing
 
-| 项 | 数值 |
+| Item | Value |
 |---|---|
-| 设计尺寸 | 390 × 844 pt |
-| 页面左右边距 | 18 pt（文字行再缩进 4 pt） |
-| 模块之间间距 | 14 pt（分区标题上方再多留 10 pt，标题和内容之间 8 pt） |
-| 卡片内边距 | 16–18 pt |
-| 总览面板圆角 | 30 |
-| L1 紧急卡圆角 | 26 |
-| 一行卡片圆角（L2、面试卡） | 22 |
-| 日期小方块圆角 | 14 |
-| 胶囊、导航 | 全圆角 |
+| Design size | 390 × 844 pt |
+| Page side margins | 18 pt (text rows indented another 4 pt) |
+| Space between modules | 14 pt (10 pt extra above section titles, 8 pt between a title and its content) |
+| Card padding | 16–18 pt |
+| Overview panel radius | 30 |
+| L1 urgent card radius | 26 |
+| Row card radius (L2, interview card) | 22 |
+| Date tile radius | 14 |
+| Pills, tab bar | Fully rounded |
 
-**首页固定顺序：**
+**Fixed Home order:**
 
 ```
 ┌────────────────────────────┐
-│ Wed, Dec 2   (● Mail ...)  │  状态行
+│ Wed, Dec 2   (● Mail ...)  │  Status row
 │ ┌────────────────────────┐ │
-│ │ Progress               │ │  总览面板（玻璃）
-│ │  (10)    (5)    (3)    │ │  三个圆环
+│ │ Progress               │ │  Overview panel (glass)
+│ │  (10)    (5)    (3)    │ │  Three rings
 │ │ Replies Tasks Interview│ │
-│ │ ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬  │ │  阶段细条
+│ │ ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬  │ │  Thin stage bar
 │ └────────────────────────┘ │
 │ ┌────────────────────────┐ │
-│ │ Due tomorrow  [27h left]│ │  L1 紧急卡（珊瑚橘实底）
+│ │ Due tomorrow  [27h left]│ │  L1 urgent card (solid coral)
 │ └────────────────────────┘ │
-│ [ Choose interview time Fri]│  L2 本周卡
-│ [ Dec 4  Monarch Bank      ]│  日程卡（玻璃）
+│ [ Choose interview time Fri]│  L2 this-week card
+│ [ Dec 4  Monarch Bank      ]│  Schedule card (glass)
 │                            │
-│  ( Home   ▢   ▢   ▢ )      │  悬浮玻璃导航
+│  ( Home   ▢   ▢   ▢ )      │  Floating glass tab bar
 └────────────────────────────┘
 ```
 
-所有内容左对齐，只有圆环和圆环标签居中。
+Everything is left aligned except the rings and their labels, which are centered.
 
 ---
 
-## 5. Liquid Glass 材质
+## 5. Liquid Glass Material
 
-| 用在 | 不用在 |
+| Use on | Don't use on |
 |---|---|
-| 底部导航胶囊、Progress 总览面板、邮箱状态胶囊、日程卡 | L1 紧急卡、L2 本周卡（必须是实色，保证可读和醒目） |
+| Bottom tab bar, Progress overview panel, mail status pill, schedule card | L1 urgent card, L2 this-week card (must be solid so they stay readable and prominent) |
 
-设计稿里的玻璃参数（SwiftUI 中直接用系统材质代替）：
+Glass values in the design files (SwiftUI uses the system material directly):
 
-- 填充：白色从上到下渐变，82% → 60%（导航 74% → 56%）
-- 描边：1px 白色渐变，顶部 100% → 底部 45%，模拟玻璃边缘的高光
-- 内高光：顶部 1px 白色 90%
-- 阴影：两层，`0 1 2` ink 5% + `0 10 28 -10` ink 8%
+- Fill: white gradient from top to bottom, 82% → 60% (tab bar 74% → 56%)
+- Border: 1px white gradient, 100% at the top → 45% at the bottom, imitating the highlight on a glass edge
+- Inner highlight: 1px white 90% along the top
+- Shadow: two layers, `0 1 2` ink 5% + `0 10 28 -10` ink 8%
 
-**内容卡片不用玻璃，用 Surface：** 列表行、时间线、设置分组、表单说明、经历条目等内容卡片用白色 92% 实底 + 1px ink 6% 细描边 + 很轻的阴影（`0 1 2` ink 4% + `0 6 18 -6` ink 5%）。玻璃只留给导航、控件和总览面板，否则整页发灰发脏。
+**Content cards use Surface, not glass:** list rows, timelines, settings groups, form notes, experience entries, and other content cards use a solid 92% white fill + 1px ink 6% border + a very light shadow (`0 1 2` ink 4% + `0 6 18 -6` ink 5%). Glass is kept for navigation, controls, and the overview panel; otherwise the whole page looks gray and muddy.
 
-**L1 紧急卡：** 珊瑚橘实底不变，加一层带颜色的阴影（`0 10 24 -12` coralRing 22%）和顶部 1px 白色内高光，让它比其他卡片高一层。
+**L1 urgent card:** keeps its solid coral fill and adds a tinted shadow (`0 10 24 -12` coralRing 22%) and a 1px white inner highlight at the top, lifting it one level above the other cards.
 
-页面背景必须保留左上角薄荷色、右侧天空蓝和左下角淡薄荷色三处柔和光晕，否则玻璃看起来就是普通白卡。
+The page background must keep its three soft glows: mint at the top left, sky blue on the right, and pale mint at the bottom left. Without them, the glass looks like plain white cards.
 
 ---
 
-## 6. 组件
+## 6. Components
 
-### 6.1 邮箱状态胶囊
-- 位置：首页右上角，和日期同一行。
-- 内容：绿色圆点 + 邮箱名 + 上次检查时间。邮箱名跟着用户连接的邮箱变：
-  - Gmail：“Gmail checked 4 min ago”
-  - 163 邮箱：“163 Mail checked 4 min ago”
-  - 连了多个邮箱：“Mail checked 4 min ago”，点开再看每个邮箱的状态
-- 状态：
-  - 同步中：圆点换成转圈图标
-  - 已暂停：灰色圆点 + “163 Mail paused”
-  - 连接失败（比如授权码被撤销）：`coralText` 文字 + “Reconnect 163 Mail”，点一下进入重新连接
-- 163 邮箱是每隔几分钟检查一次，不是实时推送，所以时间文字要如实显示上次检查时间。
+### 6.1 Mail Status Pill
+- Position: top right of Home, on the same row as the date.
+- Content: green dot + mailbox name + time of the last check. The name follows the mailbox the user connected:
+  - Gmail: “Gmail checked 4 min ago”
+  - 163 Mail: “163 Mail checked 4 min ago”
+  - Several mailboxes: “Mail checked 4 min ago”; tap to see each mailbox's status
+- States:
+  - Syncing: the dot becomes a spinner
+  - Paused: gray dot + “163 Mail paused”
+  - Connection failed (for example, the authorization code was revoked): `coralText` text + “Reconnect 163 Mail”; tap to reconnect
+- 163 Mail is checked every few minutes, not pushed in real time, so the time text must show the actual last check.
 
-### 6.1b 连接邮箱（Settings 和首次引导）
-- 第一步：选择邮箱类型，两个并列的大选项：**Gmail** 和 **163 Mail**（以后可加 QQ Mail、Outlook）。
-- Gmail：一个主按钮 “Continue with Google”，跳转到 Google 授权页。
-- 163 Mail：一个表单，包含：
-  - 邮箱地址输入框（标签 “163 email address”）
-  - 授权码输入框（标签 “Authorization code”，以密码形式显示）
-  - 输入框下方的说明：“Use an authorization code, not your 163 password. Create one in 163 Mail: Settings → POP3/SMTP/IMAP → turn on IMAP.”
-  - 一个可展开的 “How to get a code” 分步说明
-  - 主按钮 “Connect 163 Mail”；连接成功后提示 “163 Mail connected”
-- 错误提示要说清楚原因和怎么改，例如 “The authorization code didn’t work. Check that IMAP is turned on in 163 Mail, then create a new code.”
-- 已连接的邮箱下方都有 “Pause checking” 开关和 “Disconnect” 按钮（`coralText` 文字）。
+### 6.1b Connect Email (Settings and first-run onboarding)
+- Step one: choose the mailbox type from two large side-by-side options: **Gmail** and **163 Mail** (QQ Mail and Outlook can come later).
+- Gmail: one primary button, “Continue with Google”, which opens Google's authorization page.
+- 163 Mail: a form with:
+  - An email address field (label “163 email address”)
+  - An authorization code field (label “Authorization code”, shown as a password)
+  - A note under the fields: “Use an authorization code, not your 163 password. Create one in 163 Mail: Settings → POP3/SMTP/IMAP → turn on IMAP.”
+  - An expandable “How to get a code” with step-by-step instructions
+  - Primary button “Connect 163 Mail”; after a successful connection it shows “163 Mail connected”
+- Error messages say what went wrong and how to fix it, for example “The authorization code didn’t work. Check that IMAP is turned on in 163 Mail, then create a new code.”
+- Every connected mailbox has a “Pause checking” toggle and a “Disconnect” button (`coralText` text) below it.
 
-### 6.2 Progress 总览面板
-- 三个圆环都是**开口圆环**：尺寸 84，半径 38，线宽 8，圆头端点。圆环只画 270°，开口在正下方（左下 135° 到右下 45°）。
-- 圆环是进度，不是装饰：每个圆环的分母都是**总投递数**，彩色部分的长度 = 数字 ÷ 总投递数。彩色部分一律**从开口左端开始**，顺时针往上走。
-- 圆环里：上面是大数字，下面是小字 “of 24”（总投递数），圆环下方是一个词的标签。
-- 三个圆环按**求职流程的先后顺序**从左到右排：先收到回复，回复里才会有任务，任务（测试、选时间）之后才会有面试。所以数字一定是从左到右递减：Replies ≥ Tasks ≥ Interview。
+### 6.2 Progress Overview Panel
+- All three rings are **open rings**: size 84, radius 38, line width 8, round caps. Each ring draws only 270°, with the opening at the bottom (from 135° at the lower left to 45° at the lower right).
+- The rings show progress, not decoration: the denominator of every ring is the **total number of applications**, and the colored length = number ÷ total applications. The colored part always **starts at the left end of the opening** and runs clockwise upward.
+- Inside each ring: a large number on top, small text “of 24” (total applications) below, and a one-word label under the ring.
+- The rings are ordered left to right by **the order of the hiring process**: replies come first, tasks only come from replies, and interviews follow tasks (tests, choosing a time). So the numbers always decrease from left to right: Replies ≥ Tasks ≥ Interview.
 
-| 顺序 | 圆环 | 颜色 | 中间数字 | 彩色部分 |
+| Order | Ring | Color | Center number | Colored part |
 |---|---|---|---|---|
-| 1 | Replies | 薄荷绿 | 收到回复的申请数（包括拒信） | 数字 ÷ 总投递数 |
-| 2 | Tasks | 珊瑚橘 | 回复里要求你做事的申请数（测试、作业、选面试时间、补材料） | 数字 ÷ 总投递数 |
-| 3 | Interview | 天空蓝 | 进入面试阶段的申请数 | 数字 ÷ 总投递数 |
+| 1 | Replies | Mint | Applications that received a reply (including rejections) | Number ÷ total applications |
+| 2 | Tasks | Coral | Applications whose reply asks you to do something (test, assignment, choose an interview time, send materials) | Number ÷ total applications |
+| 3 | Interview | Sky blue | Applications that reached the interview stage | Number ÷ total applications |
 
-示例（24 份申请）：Replies 10（2 个测试 + 3 个面试 + 5 封拒信）→ Tasks 5（2 个测试 + 3 个约面试）→ Interview 3。
-- 圆环统计的是全部申请，所以面板标题是 “Progress”，不是 “This week”。还没完成的任务数量不放在圆环里，由下面的 L1/L2 任务卡展示。
+Example (24 applications): Replies 10 (2 tests + 3 interviews + 5 rejections) → Tasks 5 (2 tests + 3 interview scheduling) → Interview 3.
+- The rings count all applications, so the panel title is “Progress”, not “This week”. The number of unfinished tasks isn't in the rings; the L1/L2 task cards below show it.
 
-- 阶段细条：高 8，段间距 3。顺序固定为 waiting → tests → interview → closed。上方左边写总数，右边写最大一段的数字，不加图例。
-- 点击任意圆环或细条，进入对应的筛选列表。
+- Thin stage bar: height 8, 3 between segments. Fixed order: waiting → tests → interview → closed. The total is on the left above it and the largest segment's number on the right, with no legend.
+- Tapping any ring or the bar opens the matching filtered list.
 
-### 6.3 任务卡（见第 7 节层级）
-- **L1 紧急卡**：`coralCard` 实底。第一行左边是截止时间（`coralText`），右边是倒计时胶囊；下面是任务标题和公司、职位。
-- **L2 本周卡**：`coralSoft` 底加 `coralSoftBorder` 描边，一行：左边标题加公司，右边星期几。
-- 点击任意任务卡进入 Task Details。
+### 6.3 Task Cards (see Section 7 for levels)
+- **L1 urgent card:** solid `coralCard`. The first row has the deadline on the left (`coralText`) and the countdown pill on the right; the task title and company and role are below.
+- **L2 this-week card:** `coralSoft` fill with a `coralSoftBorder` border, one row: title and company on the left, weekday on the right.
+- Tapping any task card opens Task Details.
 
-### 6.4 日程卡
-- 玻璃卡。左边是 46×46 的日期小方块（`skyTint` 底，上面月份、下面日期），右边是公司名和时间。
+### 6.4 Schedule Card
+- Glass card. A 46×46 date tile on the left (`skyTint` fill, month on top, day below), with the company name and time on the right.
 
-### 6.5 悬浮导航
-- 高 62，距离左右和底部各 22，全圆角玻璃。
-- 四个标签页：Home、Applications、Experience、Settings。
-- 选中页：薄荷 22% 底色胶囊，图标加文字，文字用 `mintDeep`。
-- 未选中页：只显示图标，颜色 `inkSecondary`。
-- 实现：用系统 `TabView`（iOS 26 会自动显示成悬浮玻璃样式），不要自己画。
+### 6.5 Floating Tab Bar
+- Height 62, 22 from the left, right, and bottom edges, fully rounded glass.
+- Four tabs: Home, Applications, Experience, Settings.
+- Selected tab: 22% mint pill background, icon plus text, text in `mintDeep`.
+- Unselected tabs: icon only, in `inkSecondary`.
+- Implementation: use the system `TabView` (iOS 26 shows it as a floating glass bar automatically); don't draw it by hand.
 
-### 6.6 按钮（待在其他页面验证）
-- 主按钮：`mintDeep` 实底、白字、全圆角，高度至少 44。
-- 次按钮：玻璃底、`mintDeep` 文字。
-- 完成任务的按钮文案统一用 “Mark as done”，完成后的提示也用 “Done”。
+### 6.6 Buttons (to be validated on other screens)
+- Primary button: solid `mintDeep`, white text, fully rounded, at least 44 tall.
+- Secondary button: glass fill, `mintDeep` text.
+- The button that completes a task always says “Mark as done”, and the confirmation after completing also says “Done”.
 
 ---
 
-## 7. 提醒层级
+## 7. Alert Levels
 
-| 层级 | 条件 | 样式 | 首页位置 |
+| Level | Condition | Style | Place on Home |
 |---|---|---|---|
-| L1 马上要做 | 48 小时内截止，且没有完成 | 珊瑚橘实底大卡 + 倒计时胶囊 | 总览面板下面第一张 |
-| L2 本周要做 | 7 天内截止 | 淡橘色一行卡 | L1 下面 |
-| L3 值得读 | HR 回复、面试邀请 | 玻璃卡 + 天空蓝圆点 | Applications 和 Recent |
-| L4 只更新记录 | 确认信、拒信 | 灰字，没有底色 | 只出现在申请详情的时间线里 |
+| L1 Do now | Due within 48 hours and not completed | Large solid coral card + countdown pill | First card below the overview panel |
+| L2 Do this week | Due within 7 days | Light coral row card | Below L1 |
+| L3 Worth reading | Recruiter replies, interview invitations | Glass card + sky blue dot | Applications and Recent |
+| L4 Record update only | Confirmations, rejections | Gray text, no fill | Only in the application's detail timeline |
 
-规则（来自 proposal）：
-- **Acknowledged ≠ Completed。** 已读或点了 Acknowledged，卡片也不会消失，只有点 “Mark as done” 才会移出。
-- 拒信只通知一次，不会变成任务卡。
-
----
-
-## 8. 图标
-- 使用 **SF Symbols**，字重用 Regular（选中态用 Semibold）。
-- 导航图标：`house`、`folder`、`book.closed`、`slider.horizontal.3`。
-- 不使用 emoji 或插画式图标。
+Rules (from the proposal):
+- **Acknowledged ≠ Completed.** Reading a task or tapping Acknowledged doesn't remove the card; only “Mark as done” does.
+- A rejection is notified once and never becomes a task card.
 
 ---
 
-## 9. 文案语气
-- 界面文字用英文，sentence case，简短直接。
-- 标签只用一个词或短语：“Replies”、“Tasks”、“Interview”。
-- 时间优先写相对时间：“Due tomorrow, 6:00 PM”、“27h left”、“4 min ago”。
-- 不写问候语，不写鼓励口号；空状态要告诉用户下一步做什么，例如 “No tasks this week. Add an application to start.”。
+## 8. Icons
+- Use **SF Symbols** at Regular weight (Semibold when selected).
+- Tab icons: `house`, `folder`, `book.closed`, `slider.horizontal.3`.
+- No emoji or illustrated icons.
 
 ---
 
-## 10. SwiftUI 起步代码
+## 9. Copy Tone
+- Interface text is in English, sentence case, short and direct.
+- Labels are one word or a short phrase: “Replies”, “Tasks”, “Interview”.
+- Prefer relative times: “Due tomorrow, 6:00 PM”, “27h left”, “4 min ago”.
+- No greetings and no motivational slogans. Empty states tell the user what to do next, for example “No tasks this week. Add an application to start.”
+
+---
+
+## 10. SwiftUI Starter Code
 
 ```swift
 import SwiftUI
@@ -276,7 +276,7 @@ extension Color {
     }
 }
 
-// 总览面板：iOS 26 Liquid Glass
+// Overview panel: iOS 26 Liquid Glass
 struct WeekPanel<Content: View>: View {
     @ViewBuilder var content: Content
     var body: some View {
@@ -286,14 +286,14 @@ struct WeekPanel<Content: View>: View {
     }
 }
 
-// 开口圆环：数字 / 总投递数，从左下端开始填色
+// Open ring: number / total applications, filled from the lower-left end
 struct StatRing: View {
     let value: Int
     let total: Int
     let label: String
     let color: Color
     let track: Color
-    private let sweep = 0.75   // 270°，开口在正下方
+    private let sweep = 0.75   // 270°, opening at the bottom
     var body: some View {
         VStack(spacing: 6) {
             ZStack {
@@ -303,7 +303,7 @@ struct StatRing: View {
                     Circle().trim(from: 0, to: sweep * min(Double(value) / Double(max(total, 1)), 1))
                         .stroke(color, style: StrokeStyle(lineWidth: 8, lineCap: .round))
                 }
-                .rotationEffect(.degrees(135)) // 只转圆环：起点转到左下
+                .rotationEffect(.degrees(135)) // Rotate only the ring: move the start to the lower left
                 .padding(4)
                 VStack(spacing: 0) {
                     Text("\(value)").font(.custom("Sora", size: 26, relativeTo: .title)).bold()
@@ -319,7 +319,7 @@ struct StatRing: View {
     }
 }
 
-// 悬浮玻璃导航：直接用系统 TabView
+// Floating glass tab bar: use the system TabView
 struct RootView: View {
     var body: some View {
         TabView {
@@ -333,13 +333,13 @@ struct RootView: View {
 }
 ```
 
-> `.glassEffect` 和新的 `Tab` 写法需要 iOS 26 / Xcode 26。如果要支持更老的系统，玻璃效果可以退回 `.background(.ultraThinMaterial, in: .rect(cornerRadius: 30))`。`HomeView` 是首页本身，这里没有写出来。
+> `.glassEffect` and the new `Tab` syntax require iOS 26 / Xcode 26. To support older systems, the glass can fall back to `.background(.ultraThinMaterial, in: .rect(cornerRadius: 30))`. `HomeView` is the Home screen itself and isn't written out here.
 
 ---
 
-## 11. 还没定的事
-- 深色模式配色。
-- Applications、Task Details、Experience Library、Interview Prep、Settings 这几页还没有按这套规范画。
-- 主屏幕小组件（显示 L1 紧急任务或下一场面试）：方向已确定，优先级低。
-- 按钮、输入框、开关等表单组件，需要在其他页面里验证（163 Mail 的连接表单是第一个用例）。
-- 163 Mail 的原始邮件不能跳转到 163 网站，“View Original Email” 需要在 app 内显示保存下来的原文，这个页面的样式还没设计。
+## 11. Still Open
+- Dark mode colors.
+- Applications, Task Details, Experience Library, Interview Prep, and Settings haven't been drawn with this spec yet.
+- Home Screen widget (showing the L1 urgent task or the next interview): direction decided, low priority.
+- Form components such as buttons, text fields, and toggles need to be validated on other screens (the 163 Mail connection form is the first case).
+- Original 163 emails can't be opened on the 163 website, so “View Original Email” needs to show the saved original text inside the app. The style of that screen hasn't been designed yet.

@@ -97,6 +97,7 @@ struct SettingsView: View {
             Button("Disconnect", role: .destructive) {
                 if let account = disconnecting {
                     let provider = account.provider
+                    MailSync.forget(account)
                     context.delete(account)
                     Task { try? await MailBackendRegistry.current.disconnect(provider) }
                 }
@@ -124,6 +125,7 @@ struct SettingsView: View {
 }
 
 private struct MailAccountRows: View {
+    @Environment(\.modelContext) private var context
     @Bindable var account: MailAccount
     let onDisconnect: () -> Void
 
@@ -143,6 +145,26 @@ private struct MailAccountRows: View {
                 }
             }
             .padding(.horizontal, 16).padding(.vertical, 14)
+            if account.provider == .mail163 {
+                RowDivider()
+                Button {
+                    Task { _ = await MailSync.checkAll(context, force: true) }
+                } label: {
+                    HStack {
+                        Text("Check now").font(.bodyApp).foregroundStyle(Color.mintDeep)
+                        Spacer()
+                        if account.status == .syncing {
+                            ProgressView()
+                        } else if account.lastCheckedAt != nil {
+                            Text("\(account.lastFoundCount) job email\(account.lastFoundCount == 1 ? "" : "s") last time")
+                                .font(.captionApp).foregroundStyle(Color.inkSecondary)
+                        }
+                    }
+                    .padding(.horizontal, 18).padding(.vertical, 15).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(account.status == .syncing || account.isPaused)
+            }
             RowDivider()
             ToggleRow(title: "Pause checking", isOn: $account.isPaused)
                 .onChange(of: account.isPaused) { _, paused in
@@ -164,7 +186,9 @@ private struct MailAccountRows: View {
 
     private var statusText: String {
         if account.isPaused { return "Paused" }
+        if account.status == .syncing { return "Checking…" }
         if account.status == .failed { return "Needs reconnecting" }
+        if account.provider == .mail163, account.lastCheckedAt == nil { return "Not checked yet" }
         return (account.lastCheckedAt ?? account.connectedAt).relativeShort
     }
 }

@@ -3,6 +3,7 @@ import SwiftData
 
 struct HomeView: View {
     @Environment(Router.self) private var router
+    @Environment(\.modelContext) private var context
     @Query private var applications: [JobApplication]
     @Query private var tasks: [AppTask]
     @Query private var mailAccounts: [MailAccount]
@@ -79,6 +80,7 @@ struct HomeView: View {
                 .surfaceCard()
             }
         }
+        .refreshable { await MailSync.checkAll(context, force: true) }
         .toolbar(.hidden, for: .navigationBar)
     }
 }

@@ -87,7 +87,7 @@ struct Connect163View: View {
     @Environment(\.modelContext) private var context
     @Environment(Router.self) private var router
     @State private var address = ""
-    /// Held only in memory, sent once to the server, never saved on the phone.
+    /// Saved to the Keychain only after 163 accepts it.
     @State private var code = ""
     @State private var error: MailConnectError?
     @State private var working = false
@@ -145,9 +145,7 @@ struct Connect163View: View {
             .disabled(working || address.trimmed.isEmpty || code.trimmed.isEmpty)
             .sensoryFeedback(.success, trigger: connected)
 
-            Text(MailBackendRegistry.isDemo
-                 ? "Demo build: the code is checked for format only and isn’t sent anywhere."
-                 : "The code is stored encrypted on the server, never on this phone.")
+            Text("The code is saved in this iPhone’s Keychain and used only to read your 163 inbox. Nothing is marked as read or changed.")
                 .font(.captionApp).foregroundStyle(Color.inkSecondary)
                 .multilineTextAlignment(.center).frame(maxWidth: .infinity)
         }
@@ -169,14 +167,19 @@ struct Connect163View: View {
         do {
             let box = try await MailBackendRegistry.current.connect163(address: address, authorizationCode: code)
             code = ""
-            context.insert(MailAccount(provider: .mail163, address: box.address))
+            let existing = (try? context.fetch(FetchDescriptor<MailAccount>()))?.first { $0.address == box.address }
+            let account = existing ?? MailAccount(provider: .mail163, address: box.address)
+            if existing == nil { context.insert(account) }
+            account.status = .connected
+            try? context.save()
             connected = true
+            Task { await MailSync.check(account, in: context); try? context.save() }
             try? await Task.sleep(for: .milliseconds(800))
             router.settingsPath = NavigationPath()
         } catch let e as MailConnectError {
             withAnimation(.snappy) { error = e }
         } catch {
-            withAnimation(.snappy) { self.error = .serverNotConfigured }
+            withAnimation(.snappy) { self.error = .unreachable(error.localizedDescription) }
         }
     }
 }

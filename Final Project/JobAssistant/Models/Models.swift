@@ -301,6 +301,10 @@ final class MailAccount {
     var isPaused: Bool
     var statusRaw: String
     var connectedAt: Date
+    /// Highest inbox UID already read, so each check only reads newer mail.
+    var lastSeenUID: Int = 0
+    /// Job emails found by the last check, shown in Settings.
+    var lastFoundCount: Int = 0
 
     init(provider: MailProvider, address: String) {
         self.providerRaw = provider.rawValue

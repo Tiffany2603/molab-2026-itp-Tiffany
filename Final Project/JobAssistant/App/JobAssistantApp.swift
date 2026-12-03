@@ -64,6 +64,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 
 struct RootView: View {
     @Environment(Router.self) private var router
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.modelContext) private var context
     @Query private var tasks: [AppTask]
 
@@ -95,6 +96,9 @@ struct RootView: View {
             SampleData.loadIfEmpty(context)
             await ReminderScheduler.requestPermission()
             ReminderScheduler.reschedule(tasks)
+        }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active { Task { await MailSync.checkAll(context) } }
         }
         .onChange(of: tasks.map(\.stateRaw)) { ReminderScheduler.reschedule(tasks) }
         .onChange(of: router.pendingTaskID) { _, id in

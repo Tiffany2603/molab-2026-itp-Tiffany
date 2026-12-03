@@ -77,15 +77,18 @@ AI Job Application Assistant（iOS）· 版本 1.0 · 2026-12-03
 
 | 角色 | 字号 / 字重 | 示例 |
 |---|---|---|
-| 圆环数字 | 26 / Bold 700 | 2 |
-| 卡片标题（L1） | 19 / Semibold 600 | Finish the take-home design exercise |
-| 分区标题 | 17 / Semibold 600 | This week |
+| 页面大标题 | 30 / Bold 700，字距 -2% | Applications |
+| 圆环数字 | 26 / Bold 700，字距 -2% | 10 |
+| 卡片标题（L1） | 19 / Semibold 600，字距 -1.5% | Finish the take-home design exercise |
+| 分区标题 | 17 / Semibold 600 | Progress |
 | 日期、行标题 | 15 / Semibold 600 | Wed, Dec 2 |
 | 正文、次要信息 | 14 / Regular 400 | Parallel Labs, Product Designer |
-| 标签、圆环名称 | 13 / Semibold 600 | Tasks left |
+| 标签、圆环名称 | 13 / Semibold 600 | Replies |
 | 胶囊、微型标签 | 12 / Semibold–Bold | 27h left |
 
 - 首字母大写只用在句首（sentence case），**不使用全大写标签**。
+- 大字号收紧字距，小字号保持 0，大标题看起来更紧凑、更有质感。
+- 顶部返回、更多按钮是 44×44 的玻璃圆钮（满足最小点击区域）。
 - 字号要跟随 Dynamic Type 缩放：用 `Font.custom("Sora", size:, relativeTo:)`。
 
 ---
@@ -96,7 +99,7 @@ AI Job Application Assistant（iOS）· 版本 1.0 · 2026-12-03
 |---|---|
 | 设计尺寸 | 390 × 844 pt |
 | 页面左右边距 | 18 pt（文字行再缩进 4 pt） |
-| 模块之间间距 | 14 pt |
+| 模块之间间距 | 14 pt（分区标题上方再多留 10 pt，标题和内容之间 8 pt） |
 | 卡片内边距 | 16–18 pt |
 | 总览面板圆角 | 30 |
 | L1 紧急卡圆角 | 26 |
@@ -110,9 +113,9 @@ AI Job Application Assistant（iOS）· 版本 1.0 · 2026-12-03
 ┌────────────────────────────┐
 │ Wed, Dec 2   (● Mail ...)  │  状态行
 │ ┌────────────────────────┐ │
-│ │ This week              │ │  总览面板（玻璃）
-│ │  (2)    (1)    (10)    │ │  三个圆环
-│ │ Tasks Interview Replies│ │
+│ │ Progress               │ │  总览面板（玻璃）
+│ │  (10)    (5)    (3)    │ │  三个圆环
+│ │ Replies Tasks Interview│ │
 │ │ ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬  │ │  阶段细条
 │ └────────────────────────┘ │
 │ ┌────────────────────────┐ │
@@ -133,16 +136,20 @@ AI Job Application Assistant（iOS）· 版本 1.0 · 2026-12-03
 
 | 用在 | 不用在 |
 |---|---|
-| 底部导航胶囊、This week 总览面板、邮箱状态胶囊、日程卡 | L1 紧急卡、L2 本周卡（必须是实色，保证可读和醒目） |
+| 底部导航胶囊、Progress 总览面板、邮箱状态胶囊、日程卡 | L1 紧急卡、L2 本周卡（必须是实色，保证可读和醒目） |
 
 设计稿里的玻璃参数（SwiftUI 中直接用系统材质代替）：
 
-- 填充：白色 72%（导航 62%）
-- 描边：1px 白色 95%
-- 内高光：顶部 1px 白色
-- 阴影：`0 14 34 -18` ink 28%
+- 填充：白色从上到下渐变，82% → 60%（导航 74% → 56%）
+- 描边：1px 白色渐变，顶部 100% → 底部 45%，模拟玻璃边缘的高光
+- 内高光：顶部 1px 白色 90%
+- 阴影：两层，`0 1 2` ink 5% + `0 10 28 -10` ink 8%
 
-页面背景必须保留左上角薄荷色和右侧天空蓝的柔和光晕，否则玻璃看起来就是普通白卡。
+**内容卡片不用玻璃，用 Surface：** 列表行、时间线、设置分组、表单说明、经历条目等内容卡片用白色 92% 实底 + 1px ink 6% 细描边 + 很轻的阴影（`0 1 2` ink 4% + `0 6 18 -6` ink 5%）。玻璃只留给导航、控件和总览面板，否则整页发灰发脏。
+
+**L1 紧急卡：** 珊瑚橘实底不变，加一层带颜色的阴影（`0 10 24 -12` coralRing 22%）和顶部 1px 白色内高光，让它比其他卡片高一层。
+
+页面背景必须保留左上角薄荷色、右侧天空蓝和左下角淡薄荷色三处柔和光晕，否则玻璃看起来就是普通白卡。
 
 ---
 
@@ -172,15 +179,20 @@ AI Job Application Assistant（iOS）· 版本 1.0 · 2026-12-03
 - 错误提示要说清楚原因和怎么改，例如 “The authorization code didn’t work. Check that IMAP is turned on in 163 Mail, then create a new code.”
 - 已连接的邮箱下方都有 “Pause checking” 开关和 “Disconnect” 按钮（`coralText` 文字）。
 
-### 6.2 This week 总览面板
-- 三个圆环：尺寸 84，半径 34，线宽 8，圆头端点，从 12 点钟方向开始顺时针。
-- 每个圆环 = 一个数字 + 一个词，不加其他说明文字。
+### 6.2 Progress 总览面板
+- 三个圆环都是**开口圆环**：尺寸 84，半径 38，线宽 8，圆头端点。圆环只画 270°，开口在正下方（左下 135° 到右下 45°）。
+- 圆环是进度，不是装饰：每个圆环的分母都是**总投递数**，彩色部分的长度 = 数字 ÷ 总投递数。彩色部分一律**从开口左端开始**，顺时针往上走。
+- 圆环里：上面是大数字，下面是小字 “of 24”（总投递数），圆环下方是一个词的标签。
+- 三个圆环按**求职流程的先后顺序**从左到右排：先收到回复，回复里才会有任务，任务（测试、选时间）之后才会有面试。所以数字一定是从左到右递减：Replies ≥ Tasks ≥ Interview。
 
-| 圆环 | 颜色 | 中间数字 | 圆环进度表示 |
-|---|---|---|---|
-| Tasks left | 珊瑚橘 | 本周还没完成的任务数 | 本周已完成的比例，做完一件就涨一截 |
-| Interview | 天空蓝 | 本周面试场数 | 本周有面试时画满 |
-| Replies | 薄荷绿 | 收到的回复数 | 回复数 ÷ 总投递数 |
+| 顺序 | 圆环 | 颜色 | 中间数字 | 彩色部分 |
+|---|---|---|---|---|
+| 1 | Replies | 薄荷绿 | 收到回复的申请数（包括拒信） | 数字 ÷ 总投递数 |
+| 2 | Tasks | 珊瑚橘 | 回复里要求你做事的申请数（测试、作业、选面试时间、补材料） | 数字 ÷ 总投递数 |
+| 3 | Interview | 天空蓝 | 进入面试阶段的申请数 | 数字 ÷ 总投递数 |
+
+示例（24 份申请）：Replies 10（2 个测试 + 3 个面试 + 5 封拒信）→ Tasks 5（2 个测试 + 3 个约面试）→ Interview 3。
+- 圆环统计的是全部申请，所以面板标题是 “Progress”，不是 “This week”。还没完成的任务数量不放在圆环里，由下面的 L1/L2 任务卡展示。
 
 - 阶段细条：高 8，段间距 3。顺序固定为 waiting → tests → interview → closed。上方左边写总数，右边写最大一段的数字，不加图例。
 - 点击任意圆环或细条，进入对应的筛选列表。
@@ -231,7 +243,7 @@ AI Job Application Assistant（iOS）· 版本 1.0 · 2026-12-03
 
 ## 9. 文案语气
 - 界面文字用英文，sentence case，简短直接。
-- 标签只用一个词或短语：“Tasks left”、“Interview”、“Replies”。
+- 标签只用一个词或短语：“Replies”、“Tasks”、“Interview”。
 - 时间优先写相对时间：“Due tomorrow, 6:00 PM”、“27h left”、“4 min ago”。
 - 不写问候语，不写鼓励口号；空状态要告诉用户下一步做什么，例如 “No tasks this week. Add an application to start.”。
 
@@ -274,26 +286,36 @@ struct WeekPanel<Content: View>: View {
     }
 }
 
-// 圆环：一个数字 + 一个词
+// 开口圆环：数字 / 总投递数，从左下端开始填色
 struct StatRing: View {
     let value: Int
+    let total: Int
     let label: String
-    let progress: Double   // 0...1
     let color: Color
     let track: Color
+    private let sweep = 0.75   // 270°，开口在正下方
     var body: some View {
         VStack(spacing: 6) {
             ZStack {
-                Circle().stroke(track, lineWidth: 8)
-                Circle().trim(from: 0, to: progress)
-                    .stroke(color, style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                Text("\(value)").font(.custom("Sora", size: 26, relativeTo: .title)).bold()
+                ZStack {
+                    Circle().trim(from: 0, to: sweep)
+                        .stroke(track, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                    Circle().trim(from: 0, to: sweep * min(Double(value) / Double(max(total, 1)), 1))
+                        .stroke(color, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                }
+                .rotationEffect(.degrees(135)) // 只转圆环：起点转到左下
+                .padding(4)
+                VStack(spacing: 0) {
+                    Text("\(value)").font(.custom("Sora", size: 26, relativeTo: .title)).bold()
+                    Text("of \(total)").font(.custom("Sora", size: 12, relativeTo: .caption))
+                        .foregroundStyle(Color.inkSecondary)
+                }
             }
             .frame(width: 84, height: 84)
             Text(label).font(.custom("Sora", size: 13, relativeTo: .footnote)).fontWeight(.semibold)
         }
         .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(label): \(value) of \(total)")
     }
 }
 

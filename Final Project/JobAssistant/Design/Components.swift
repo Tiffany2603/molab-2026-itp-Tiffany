@@ -361,10 +361,14 @@ struct DestructiveButtonStyle: ButtonStyle {
 struct FilterChip: View {
     let title: String
     let selected: Bool
+    var icon: String? = nil
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(title).font(.labelApp)
+            HStack(spacing: 5) {
+                if let icon { Image(systemName: icon).font(.system(size: 11, weight: .semibold)) }
+                Text(title).font(.labelApp)
+            }
                 .foregroundStyle(selected ? Color.white : Color.inkSecondary)
                 .padding(.horizontal, 12).padding(.vertical, 7)
                 .background { if selected { Capsule().fill(Color.ink) } }

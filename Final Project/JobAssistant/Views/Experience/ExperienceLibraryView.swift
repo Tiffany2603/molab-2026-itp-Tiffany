@@ -33,39 +33,56 @@ struct ExperienceLibraryView: View {
             }
             .padding(.leading, 4).padding(.top, 8)
 
-            HStack(spacing: 10) {
-                methodTile(.type, icon: "pencil", title: "Type", subtitle: "Write it out")
-                methodTile(.speak, icon: "mic", title: "Speak", subtitle: "Talk it through")
-                methodTile(.file, icon: "doc.badge.arrow.up", title: "Import", subtitle: "PDF or text")
-            }
-
             Button { practicing = true } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "bubble.left.and.text.bubble.right")
-                        .font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
-                        .background(Color.mintDeep, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Mock interview").font(.bodyStrong).foregroundStyle(Color.ink)
-                        Text("Practice with questions from your library")
-                            .font(.captionApp).foregroundStyle(Color.inkSecondary).lineLimit(1)
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(alignment: .top) {
+                        Image(systemName: "bubble.left.and.text.bubble.right")
+                            .font(.system(size: 18, weight: .semibold)).foregroundStyle(.white)
+                            .frame(width: 44, height: 44)
+                            .background(Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                        Spacer()
+                        Image(systemName: "arrow.right").font(.system(size: 15, weight: .bold)).foregroundStyle(Color.mintDeep)
+                            .frame(width: 36, height: 36).background(Color.white, in: Circle())
                     }
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.inkSecondary)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Mock interview").font(.titleL1).foregroundStyle(.white)
+                        Text(practiceLine).font(.captionApp).foregroundStyle(.white.opacity(0.82))
+                    }
                 }
-                .padding(.leading, 14).padding(.trailing, 14).padding(.vertical, 12)
-                .background(Color.mintTint.opacity(0.6), in: RoundedRectangle(cornerRadius: Layout.rowRadius, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Layout.rowRadius, style: .continuous).strokeBorder(Color.mintRing.opacity(0.35)))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(18)
+                .background(Color.mintDeep, in: RoundedRectangle(cornerRadius: Layout.l1Radius, style: .continuous))
+                .shadow(color: Color.mintDeep.opacity(0.25), radius: 14, y: 6)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Start mock interview")
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Add to library").font(.labelApp).foregroundStyle(Color.inkSecondary).padding(.leading, 4)
+                HStack(spacing: 8) {
+                    methodTile(.type, icon: "pencil", title: "Type")
+                    methodTile(.speak, icon: "mic", title: "Speak")
+                    methodTile(.file, icon: "doc.badge.arrow.up", title: "Import")
+                }
+            }
+            .padding(.top, 4)
 
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
-                    FilterChip(title: "All \(entries.count)", selected: kindFilter == nil) { kindFilter = nil }
+                    FilterChip(title: "All \(entries.count)", selected: kindFilter == nil && !showMissingOnly) {
+                        kindFilter = nil; showMissingOnly = false
+                    }
+                    if !missing.isEmpty {
+                        FilterChip(title: "Incomplete \(missing.count)", selected: showMissingOnly, icon: "circle.lefthalf.filled") {
+                            kindFilter = nil; showMissingOnly = true
+                        }
+                    }
                     ForEach(ExperienceKind.allCases) { kind in
                         let n = entries.filter { $0.kind == kind }.count
                         if n > 0 {
-                            FilterChip(title: "\(kind.title) \(n)", selected: kindFilter == kind) { kindFilter = kind }
+                            FilterChip(title: "\(kind.title) \(n)", selected: kindFilter == kind) {
+                                kindFilter = kind; showMissingOnly = false
+                            }
                         }
                     }
                 }
@@ -73,24 +90,6 @@ struct ExperienceLibraryView: View {
             }
             .scrollIndicators(.hidden)
             .scrollClipDisabled()
-
-            if !missing.isEmpty {
-                Button { withAnimation(.snappy) { showMissingOnly.toggle() } } label: {
-                    HStack(spacing: 10) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("\(missing.count) \(missing.count == 1 ? "entry is" : "entries are") missing details")
-                                .font(.bodyStrong).foregroundStyle(Color.ink)
-                            Text("Add results so answers don’t guess").font(.captionApp).foregroundStyle(Color.coralTextSecondary)
-                        }
-                        Spacer()
-                        Text(showMissingOnly ? "Show all" : "Review").font(.labelApp).foregroundStyle(Color.coralText)
-                    }
-                    .padding(.horizontal, 16).padding(.vertical, 12)
-                    .background(Color.coralSoft, in: RoundedRectangle(cornerRadius: Layout.rowRadius, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: Layout.rowRadius, style: .continuous).strokeBorder(Color.coralSoftBorder))
-                }
-                .buttonStyle(.plain)
-            }
 
             if entries.isEmpty {
                 EmptyStateView(title: "Your library is empty", message: "Add your resume, a project or a skill. Interview answers are built from what’s here.")
@@ -113,17 +112,21 @@ struct ExperienceLibraryView: View {
         }
     }
 
-    private func methodTile(_ method: AddMethod, icon: String, title: String, subtitle: String) -> some View {
+    private var practiceLine: String {
+        let n = entries.filter { $0.kind == .work || $0.kind == .project || $0.kind == .example }.count
+        return n == 0 ? "Add an experience first, then practise answering" : "Questions drawn from your \(n) experience\(n == 1 ? "" : "s")"
+    }
+
+    private func methodTile(_ method: AddMethod, icon: String, title: String) -> some View {
         Button { adding = method } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                Image(systemName: icon).font(.system(size: 18, weight: .medium)).foregroundStyle(Color.mintDeep)
-                    .frame(width: 24, height: 24, alignment: .leading)
-                Text(title).font(.bodyStrong).foregroundStyle(Color.ink)
-                Text(subtitle).font(.captionApp).foregroundStyle(Color.inkSecondary).lineLimit(1)
+            HStack(spacing: 6) {
+                Image(systemName: icon).font(.system(size: 14, weight: .medium))
+                Text(title).font(.labelApp)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, 14).padding(.trailing, 10).padding(.vertical, 14)
-            .surfaceCard()
+            .foregroundStyle(Color.inkSecondary)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(Color.white.opacity(0.45), in: RoundedRectangle(cornerRadius: Layout.tileRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Layout.tileRadius, style: .continuous).strokeBorder(Color.neutralStage, lineWidth: 1))
         }
         .buttonStyle(.plain)
     }
@@ -141,10 +144,19 @@ struct ExperienceRow: View {
                 Text(entry.title).font(.bodyStrong).foregroundStyle(Color.ink)
                 Text([entry.kind.singular, entry.period].filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(.captionApp).foregroundStyle(Color.inkSecondary)
-                if !entry.missingFields.isEmpty {
-                    TagChip(text: "Missing \(entry.missingFields.first!.lowercased())", style: .coral)
-                } else if usedCount > 0 {
-                    TagChip(text: "Used in \(usedCount) answer\(usedCount == 1 ? "" : "s")", style: .mint)
+                if entry.kind == .work || entry.kind == .project || entry.kind == .example || usedCount > 0 {
+                    HStack(spacing: 12) {
+                        if entry.kind == .work || entry.kind == .project || entry.kind == .example {
+                            CompletenessMarker(missing: entry.missingFields)
+                        }
+                        if usedCount > 0 {
+                            Label("\(usedCount)", systemImage: "text.bubble")
+                                .font(.microApp).foregroundStyle(Color.inkSecondary)
+                                .labelStyle(.titleAndIcon)
+                                .accessibilityLabel("Used in \(usedCount) answer\(usedCount == 1 ? "" : "s")")
+                        }
+                    }
+                    .padding(.top, 3)
                 }
             }
             Spacer()
@@ -152,5 +164,29 @@ struct ExperienceRow: View {
         }
         .padding(.leading, 16).padding(.trailing, 14).padding(.vertical, 13)
         .surfaceCard()
+    }
+}
+
+/// Four segments for background, role, what you did and result. A hollow one is a part still to fill in.
+struct CompletenessMarker: View {
+    let missing: [String]
+    private static let parts = ["Background", "Your role", "What you did", "Result"]
+
+    var body: some View {
+        let filled = Self.parts.count - missing.count
+        HStack(spacing: 6) {
+            HStack(spacing: 3) {
+                ForEach(Self.parts, id: \.self) { part in
+                    Capsule()
+                        .fill(missing.contains(part) ? Color.clear : Color.mintRing)
+                        .overlay(Capsule().strokeBorder(missing.contains(part) ? Color.neutralStage : .clear, lineWidth: 1))
+                        .frame(width: 12, height: 5)
+                }
+            }
+            Text("\(filled)/\(Self.parts.count)").font(.microApp).monospacedDigit()
+                .foregroundStyle(Color.inkSecondary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(missing.isEmpty ? "All 4 parts filled" : "\(filled) of 4 parts filled. Missing \(missing.joined(separator: ", "))")
     }
 }

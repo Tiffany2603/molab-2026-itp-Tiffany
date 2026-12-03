@@ -16,11 +16,11 @@ I want the mobile experience to make it easy to check progress during the day, r
 
 ### Email updates
 
-After the user connects their email, the app would check for new messages in the background. AI would identify messages related to job applications and extract the company, role, application update, required action, and any relevant dates.
+After the user connects their email, the app would check for new messages in the background. I plan to support two kinds of mailbox: **Gmail**, connected by signing in with Google, and **163 Mail**, connected with the mailbox address and a client authorization code the user creates in 163's settings. Because 163 Mail uses the standard IMAP protocol, the same approach could later cover other mailboxes such as QQ Mail and Outlook. AI would identify messages related to job applications and extract the company, role, application update, required action, and any relevant dates.
 
 For example, an assessment invitation could update the application stage and create a task with a deadline. The user would not have to copy each email into the app or sort messages themselves. If the company, deadline, or meaning is unclear, the app would ask them to check.
 
-Each summary would include a **View Original Email** link so the user can return to the full message.
+Each summary would include a **View Original Email** link so the user can return to the full message. For Gmail this can open the message in Gmail; for 163 Mail the app would show the saved original text, since IMAP does not provide a link into the 163 website.
 
 ### Application records
 
@@ -99,7 +99,7 @@ The answer would show which experiences it used. If the library does not contain
 | Task Details | Check the action, deadline, and source; mark Acknowledged or Completed |
 | My Experience Library | Add, review, edit, or delete material using text, voice, or files |
 | Interview Preparation | Review materials, enter questions, generate answers, and save notes |
-| Settings | Connect or disconnect email, pause checking, and change notification preferences |
+| Settings | Connect Gmail or 163 Mail, disconnect email, pause checking, and change notification preferences |
 
 ## How I plan to build it
 
@@ -108,8 +108,9 @@ These are the main technologies I am considering. I will adjust the details as I
 | Technology | What I would use it for |
 | --- | --- |
 | Swift and SwiftUI | Build the dashboard, lists, navigation, forms, and notes, with shared state keeping the screens up to date |
-| OAuth 2.0 and Gmail API | Let users authorize email access and read messages and conversations; I plan to start with Gmail |
-| Firebase Cloud Functions | Check email, call AI, update records, and check reminder conditions while the phone app is closed |
+| OAuth 2.0 and Gmail API | Let Gmail users authorize email access and read messages and conversations |
+| IMAP (for example with the `imapflow` library) | Read 163 Mail with the user's client authorization code, connecting to `imap.163.com` over SSL (port 993); 163 requires the client to identify itself with the IMAP `ID` command after logging in |
+| Firebase Cloud Functions | Check email (Gmail through its API, 163 Mail by checking IMAP every few minutes), call AI, update records, and check reminder conditions while the phone app is closed |
 | An AI API, such as OpenAI Responses API | Analyze emails, return structured information, organize experience entries, and draft interview answers through HTTPS requests; keep the API key on the server |
 | Firebase Authentication, Firestore, and Storage | Manage accounts and store each user's application records, tasks, experience entries, and files |
 | Firebase Cloud Messaging, APNs, and UserNotifications | Deliver phone notifications and open the corresponding task when tapped |
@@ -117,7 +118,7 @@ These are the main technologies I am considering. I will adjust the details as I
 | SwiftUI file import and document parsing | Import files and extract their contents, using visual recognition when needed |
 | Retrieval from the experience library | Find relevant material and include it with the interview question and job information in the AI request |
 
-For the first version, I plan to test the email-to-reminder flow with authorized test accounts. Email checking would run on the server so it does not depend on the iOS app staying open.
+For the first version, I plan to test the email-to-reminder flow with authorized test accounts. Email checking would run on the server so it does not depend on the iOS app staying open. A 163 authorization code gives access to the whole mailbox, so it would be stored only on the server, encrypted, and never kept on the phone; the user can revoke it in 163's settings at any time.
 
 ## Focus for the final project
 
@@ -132,6 +133,6 @@ This project builds on my earlier [Job Application Automation Proposal](https://
 - **Week 10:** Decide on the idea and write the proposal.
 - **Week 11:** Build the main screens and add manual application records.
 - **Week 12:** Connect the database and test AI with job emails.
-- **Between Weeks 12 and 13:** Connect Gmail and add task reminders.
+- **Between Weeks 12 and 13:** Connect Gmail and 163 Mail, and add task reminders.
 - **Week 13:** Add the experience library and interview answers, then test the app.
 - **Week 14:** Fix bugs and prepare the final presentation.

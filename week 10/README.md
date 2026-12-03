@@ -11,4 +11,4 @@ The app is intended to help users track job applications, notice messages and de
 
 This folder documents the proposal stage. The email (Gmail and 163 Mail), AI, cloud checking, and notification integrations are planned work.
 
-- [Design Language Spec](Design_Language_Spec.md): the chosen visual direction (C+ v2 · Liquid Glass), with colors, type, components, alert levels, and SwiftUI starter code.
+- [Design Language Spec](../Final%20Project/Design_Language_Spec.md): the chosen visual direction (C+ v2 · Liquid Glass), with colors, type, components, alert levels, and SwiftUI starter code.
